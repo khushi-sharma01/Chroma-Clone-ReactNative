@@ -1,79 +1,44 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Chroma Clone (React Native)
 
-# Getting Started
+An electronics shopping app built in React Native, modelled on Croma's storefront: browse products and brands, open a product, add it to a cart, sign in with a mobile number.
 
->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
+React Native 0.74 with React 18, Redux for the cart, React Navigation for the stack and drawer, and AsyncStorage for the signed-in user.
 
-## Step 1: Start the Metro Server
+## Screens
 
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
+- Home: banners, categories, top brands and a trending products grid, all loaded from the API
+- Product details: colour and price options, with add to cart and remove
+- Cart: line items with quantity controls and a price breakdown
+- Sign in: mobile number, then a 4-digit code, then name and email for a new user
 
-To start Metro, run the following command from the _root_ of your React Native project:
+## How it works
+
+`App.js` wraps the app in a Redux `Provider` and renders `RootNavigator`. That is a native stack with a drawer behind it: `Mainscreen` (the drawer), `productdetails`, `cart`, `loginscreen`, `loginotp` and `logindetails`.
+
+Home pulls everything from the backend through `services/FetchNodeServices.js`: `userinterface/display_all_products_by_status`, `userinterface/display_all_category`, `userinterface/display_all_brands` and `userinterface/fetch_all_banner`.
+
+The cart lives in Redux (`storage/RootReducer.js`) as a keyed object under `mycart`, with `ADD_PRODUCT`, `EDIT_PRODUCT`, `REMOVE_PRODUCT` and `CLEAR_CART`. The signed-in user sits next to it under `user`, and `storage/AsyncDataStorage.js` keeps it in AsyncStorage.
+
+Sign-in goes through `useraccount/check_account`. A returning mobile number goes straight to the details screen; a new one gets a 4-digit code generated in the app and checked on the next screen.
+
+## Running it
+
+Node 18 or newer, and an Android emulator or device.
 
 ```bash
-# using npm
+npm install
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Start your Application
-
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
-
-### For Android
+Then in a second terminal:
 
 ```bash
-# using npm
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### For iOS
+The app expects a backend on port 5000 on your machine. `services/FetchNodeServices.js` points at `http://10.0.2.2:5000`, the Android emulator's alias for the host. On iOS that would need to be `http://localhost:5000`. The backend is not part of this repository, so the screens stay empty until those endpoints exist.
 
-```bash
-# using npm
-npm run ios
+## Notes
 
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
-
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
-
-## Step 3: Modifying your App
-
-Now that you have successfully run the app, let's modify it.
-
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
-
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [Introduction to React Native](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- The 4-digit sign-in code is generated inside the app and compared on the next screen. No SMS provider is wired up, so this demonstrates the flow rather than real verification.
+- The drawer's My Profile and Settings items are placeholders.
